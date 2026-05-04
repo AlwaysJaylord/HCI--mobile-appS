@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>BarangayConnect — Komunidad Mo, Ligtas Ka</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── ISO 9241 Design Tokens ─────────────────────────────────────────────── */
+    :root {
+      --primary:       #E63946;   /* danger red — high contrast for alerts        */
+      --primary-dark:  #B71C1C;
+      --safe:          #2D9E6B;   /* green — all-clear / safe status              */
+      --warning:       #F4A100;   /* amber — moderate risk                        */
+      --info:          #1565C0;   /* deep blue — informational                    */
+      --surface:       #FFFFFF;
+      --surface-2:     #F4F5F7;
+      --surface-3:     #EAECF0;
+      --text-1:        #0D1117;
+      --text-2:        #4B5563;
+      --text-3:        #9CA3AF;
+      --border:        #E5E7EB;
+      --shadow-sm:     0 1px 4px rgba(0,0,0,.08);
+      --shadow-md:     0 4px 20px rgba(0,0,0,.12);
+      --shadow-lg:     0 12px 40px rgba(0,0,0,.18);
+      --radius-sm:     10px;
+      --radius-md:     16px;
+      --radius-lg:     24px;
+      --radius-xl:     32px;
+      --font-head:     'Syne', sans-serif;
+      --font-body:     'DM Sans', sans-serif;
+      --nav-h:         64px;
+      --bottom-h:      72px;
+    }
+
+    /* ─── Base ───────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-body);
+      background: var(--surface-2);
+      color: var(--text-1);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── App Shell ──────────────────────────────────────────────────────────── */
+    #app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: var(--surface-2);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0,0,0,.15);
+    }
+
+    /* Desktop pill wrapper */
+    @media (min-width: 768px) {
+      body { background: #1a1a2e; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+      #app { border-radius: 48px; overflow: hidden; height: 900px; max-height: 95vh; }
+    }
+
+    /* ─── Top Nav ─────────────────────────────────────────────────────────────── */
+    .top-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .top-nav .nav-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text-1);
+      text-decoration: none;
+      flex: 1;
+    }
+
+    .logo-badge {
+      width: 34px; height: 34px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      color: #fff;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .alert-live-dot {
+      width: 8px; height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.6s ease-in-out infinite;
+      margin-left: 4px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.7); }
+    }
+
+    .icon-btn {
+      width: 40px; height: 40px;
+      border: none; background: var(--surface-2);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      color: var(--text-2);
+      font-size: 1.1rem;
+      cursor: pointer;
+      position: relative;
+      transition: background .15s, color .15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--surface-3); color: var(--text-1); }
+
+    .notif-badge {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 8px; height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+    }
+
+    /* ─── Scroll Content ─────────────────────────────────────────────────────── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      padding-bottom: calc(var(--bottom-h) + 16px);
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ─── Screens ─────────────────────────────────────────────────────────────── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ─── Section Padding ────────────────────────────────────────────────────── */
+    .px-section { padding: 0 16px; }
+    .section-label {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin: 24px 0 10px;
+    }
+
+    /* ─── Alert Banner (Home) ────────────────────────────────────────────────── */
+    .alert-hero {
+      background: linear-gradient(135deg, #B71C1C 0%, #E63946 60%, #FF6B6B 100%);
+      margin: 16px;
+      border-radius: var(--radius-lg);
+      padding: 22px 20px 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(230,57,70,.4);
+    }
+
+    .alert-hero::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.07);
+    }
+    .alert-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -50px; left: -20px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+    }
+
+    .alert-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.18);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .alert-hero h2 {
+      font-family: var(--font-head);
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .alert-hero p {
+      font-size: .85rem;
+      opacity: .88;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .alert-actions { display: flex; gap: 10px; }
+
+    .btn-white {
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      border-radius: 50px;
+      padding: 9px 20px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-white:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+
+    .btn-ghost-white {
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,.4);
+      border-radius: 50px;
+      padding: 9px 18px;
+      font-family: var(--font-head);
+      font-weight: 600;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: background .15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost-white:hover { background: rgba(255,255,255,.25); }
+
+    /* ─── Status Chips ───────────────────────────────────────────────────────── */
+    .status-row {
+      display: flex; gap: 10px;
+      padding: 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .status-row::-webkit-scrollbar { display: none; }
+
+    .status-chip {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      min-width: 80px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: border-color .2s, transform .15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .status-chip:hover { transform: translateY(-2px); }
+    .status-chip.active-chip { border-color: var(--primary); }
+
+    .chip-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.15rem;
+    }
+    .chip-label { font-size: .7rem; font-weight: 600; color: var(--text-2); text-align: center; }
+
+    .chip-red    { background: #FFE5E7; color: var(--primary); }
+    .chip-amber  { background: #FFF3CC; color: var(--warning); }
+    .chip-green  { background: #D4F5E5; color: var(--safe); }
+    .chip-blue   { background: #DBEAFE; color: var(--info); }
+    .chip-purple { background: #EDE9FE; color: #7C3AED; }
+
+    /* ─── Card ───────────────────────────────────────────────────────────────── */
+    .card-item {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: box-shadow .2s, transform .15s;
+    }
+    .card-item:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .card-item:active { transform: translateY(0); }
+
+    .card-inner { padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; }
+
+    .card-icon-wrap {
+      width: 44px; height: 44px; border-radius: 13px;
+      display: grid; place-items: center; font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .card-content { flex: 1; min-width: 0; }
+    .card-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .9rem;
+      line-height: 1.3;
+      color: var(--text-1);
+      margin-bottom: 2px;
+    }
+    .card-sub { font-size: .78rem; color: var(--text-2); line-height: 1.4; }
+    .card-meta { font-size: .7rem; color: var(--text-3); margin-top: 4px; }
+
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: .68rem; font-weight: 700;
+      flex-shrink: 0; align-self: flex-start; margin-top: 2px;
+    }
+
+    .pill-danger  { background: #FFE5E7; color: var(--primary); }
+    .pill-warn    { background: #FFF3CC; color: #B45309; }
+    .pill-safe    { background: #D4F5E5; color: var(--safe); }
+    .pill-info    { background: #DBEAFE; color: var(--info); }
+
+    /* ─── Hotline Grid ───────────────────────────────────────────────────────── */
+    .hotline-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hotline-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      text-decoration: none;
+    }
+    .hotline-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .hotline-ico {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      font-size: 1.25rem;
+    }
+    .hotline-name { font-family: var(--font-head); font-weight: 700; font-size: .82rem; color: var(--text-1); }
+    .hotline-num  { font-size: .78rem; color: var(--text-2); font-weight: 500; }
+
+    /* ─── SOS Button ─────────────────────────────────────────────────────────── */
+    .sos-wrap {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      margin: 0 16px 16px;
+      padding: 24px 20px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sos-btn {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #E63946, #B71C1C);
+      border: 5px solid rgba(230,57,70,.2);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px;
+      box-shadow: 0 0 0 0 rgba(230,57,70,.4);
+      animation: sos-pulse 2.5s ease-in-out infinite;
+      transition: transform .15s;
+      position: relative;
+      border: none;
+      outline: none;
+    }
+
+    .sos-btn::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 3px solid rgba(230,57,70,.25);
+    }
+
+    .sos-btn:active { transform: scale(.94); }
+    .sos-sub { font-size: .7rem; opacity: .85; font-weight: 500; }
+
+    @keyframes sos-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(230,57,70,.5), 0 8px 30px rgba(230,57,70,.35); }
+      50%       { box-shadow: 0 0 0 18px rgba(230,57,70,0), 0 8px 30px rgba(230,57,70,.35); }
+    }
+
+    .sos-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .sos-desc { font-size: .78rem; color: var(--text-2); margin-bottom: 20px; line-height: 1.5; }
+
+    /* ─── Weather Widget ─────────────────────────────────────────────────────── */
+    .weather-card {
+      background: linear-gradient(135deg, #1565C0 0%, #1976D2 60%, #42A5F5 100%);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      color: #fff;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(21,101,192,.35);
+    }
+
+    .weather-card::after {
+      content: '🌤️';
+      position: absolute;
+      right: 16px; top: 50%; transform: translateY(-50%);
+      font-size: 3rem;
+      opacity: .35;
+    }
+
+    .weather-temp { font-family: var(--font-head); font-size: 2.2rem; font-weight: 800; }
+    .weather-loc  { font-size: .82rem; opacity: .85; margin-bottom: 2px; }
+    .weather-desc { font-size: .78rem; opacity: .75; }
+
+    /* ─── Map placeholder ────────────────────────────────────────────────────── */
+    .map-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .map-placeholder {
+      height: 180px;
+      background: linear-gradient(145deg, #e8f4f8, #d4edf7);
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .map-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(21,101,192,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(21,101,192,.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .map-roads {
+      position: absolute; inset: 0;
+    }
+
+    .map-pin {
+      width: 32px; height: 32px;
+      background: var(--primary);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 4px 16px rgba(230,57,70,.5);
+      position: relative;
+    }
+    .map-pin::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px; height: 12px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .map-pin-wrap {
+      transform: rotate(45deg);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .map-info {
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .map-info-text h4 { font-family: var(--font-head); font-size: .88rem; font-weight: 700; }
+    .map-info-text p  { font-size: .75rem; color: var(--text-2); margin: 0; }
+
+    /* ─── Timeline / Feed ────────────────────────────────────────────────────── */
+    .feed-item {
+      display: flex; gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .feed-item:last-child { border-bottom: none; }
+
+    .feed-dot-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 3px;
+    }
+
+    .feed-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .feed-line {
+      width: 2px;
+      flex: 1;
+      background: var(--border);
+      margin-top: 4px;
+    }
+
+    .feed-content { flex: 1; }
+    .feed-title { font-weight: 600; font-size: .85rem; color: var(--text-1); line-height: 1.3; }
+    .feed-desc  { font-size: .78rem; color: var(--text-2); margin-top: 2px; line-height: 1.4; }
+    .feed-time  { font-size: .7rem; color: var(--text-3); margin-top: 4px; }
+
+    /* ─── Bottom Navigation ──────────────────────────────────────────────────── */
+    .bottom-nav {
+      position: sticky; bottom: 0; z-index: 100;
+      background: var(--surface);
+      height: var(--bottom-h);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 8px;
+      gap: 0;
+      box-shadow: 0 -4px 24px rgba(0,0,0,.06);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      cursor: pointer;
+      border: none; background: transparent;
+      color: var(--text-3);
+      font-size: .62rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      transition: color .2s;
+      position: relative;
+      border-radius: var(--radius-sm);
+    }
+
+    .nav-tab .tab-icon {
+      font-size: 1.3rem;
+      transition: transform .2s;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+    }
+
+    .nav-tab.active .tab-icon {
+      transform: translateY(-2px);
+    }
+
+    .nav-tab.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px; height: 3px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .nav-sos-tab {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; cursor: pointer; border: none; background: transparent;
+      font-family: var(--font-body);
+    }
+
+    .nav-sos-ico {
+      width: 46px; height: 46px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 16px rgba(230,57,70,.45);
+      transition: transform .15s;
+    }
+
+    .nav-sos-tab:active .nav-sos-ico { transform: scale(.9); }
+    .nav-sos-tab span { font-size: .62rem; font-weight: 700; color: var(--primary); font-family: var(--font-body); }
+
+    /* ─── Report Screen ──────────────────────────────────────────────────────── */
+    .report-type-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .report-type-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer;
+      transition: border-color .2s, transform .15s, box-shadow .15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-type-card:hover  { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .report-type-card.picked { border-color: var(--primary); }
+    .report-type-card.picked::after {
+      content: '✓';
+      position: absolute; top: 8px; right: 10px;
+      width: 20px; height: 20px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      font-size: .7rem;
+      display: grid; place-items: center;
+      font-weight: 700;
+    }
+
+    .report-ico { font-size: 1.5rem; }
+    .report-lbl { font-family: var(--font-head); font-weight: 700; font-size: .82rem; color: var(--text-1); }
+    .report-hint { font-size: .72rem; color: var(--text-2); }
+
+    /* ─── Form ───────────────────────────────────────────────────────────────── */
+    .form-group { margin-bottom: 14px; }
+    .form-label-custom {
+      display: block;
+      font-weight: 600;
+      font-size: .78rem;
+      color: var(--text-2);
+      margin-bottom: 6px;
+      font-family: var(--font-head);
+    }
+
+    .form-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      font-size: .88rem;
+      color: var(--text-1);
+      background: var(--surface);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      -webkit-appearance: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(230,57,70,.1);
+    }
+
+    textarea.form-input { resize: vertical; min-height: 90px; }
+
+    .severity-row { display: flex; gap: 8px; }
+    .sev-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: var(--font-head);
+      font-size: .75rem;
+      font-weight: 700;
+      transition: all .15s;
+      text-align: center;
+    }
+
+    .sev-btn.low    { border-color: var(--border); }
+    .sev-btn.med    { border-color: var(--border); }
+    .sev-btn.high   { border-color: var(--border); }
+    .sev-btn.crit   { border-color: var(--border); }
+
+    .sev-btn.active-low   { background: #D4F5E5; border-color: var(--safe);    color: var(--safe); }
+    .sev-btn.active-med   { background: #FFF3CC; border-color: var(--warning);  color: #B45309; }
+    .sev-btn.active-high  { background: #FFE0B2; border-color: #F57C00;        color: #E65100; }
+    .sev-btn.active-crit  { background: #FFE5E7; border-color: var(--primary); color: var(--primary); }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 15px;
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 24px rgba(230,57,70,.35);
+    }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 32px rgba(230,57,70,.45); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ─── Services Screen ────────────────────────────────────────────────────── */
+    .service-list-item {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .service-list-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+    .svc-ico {
+      width: 48px; height: 48px;
+      border-radius: 15px;
+      display: grid; place-items: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .svc-info { flex: 1; }
+    .svc-name { font-family: var(--font-head); font-weight: 700; font-size: .9rem; margin-bottom: 2px; }
+    .svc-desc { font-size: .76rem; color: var(--text-2); }
+
+    .svc-arrow { color: var(--text-3); font-size: 1.1rem; }
+
+    /* ─── Profile Screen ─────────────────────────────────────────────────────── */
+    .profile-header {
+      background: linear-gradient(135deg, #0D1117 0%, #1a2744 100%);
+      padding: 40px 20px 24px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .avatar-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--warning));
+      padding: 3px;
+      margin: 0 auto 12px;
+    }
+
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #1a2744;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+    }
+
+    .profile-name { font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; }
+    .profile-brgy { font-size: .8rem; opacity: .7; margin-top: 2px; }
+
+    .profile-stats {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-item {
+      flex: 1;
+      padding: 14px 8px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; color: var(--primary); }
+    .stat-lbl { font-size: .68rem; color: var(--text-2); margin-top: 2px; font-weight: 500; }
+
+    .menu-group {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .menu-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: var(--surface-2); }
+
+    .menu-ico {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1rem;
+    }
+
+    .menu-text { flex: 1; font-size: .88rem; font-weight: 500; color: var(--text-1); }
+    .menu-arrow { color: var(--text-3); font-size: .95rem; }
+
+    /* ─── Announcements Screen ───────────────────────────────────────────────── */
+    .ann-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .ann-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+    .ann-stripe {
+      height: 4px;
+    }
+
+    .ann-body { padding: 14px 16px; }
+    .ann-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .ann-title { font-family: var(--font-head); font-weight: 700; font-size: .9rem; flex: 1; line-height: 1.3; }
+    .ann-time { font-size: .7rem; color: var(--text-3); flex-shrink: 0; margin-top: 2px; }
+    .ann-text { font-size: .8rem; color: var(--text-2); line-height: 1.5; }
+
+    /* ─── Flood Level Indicator ──────────────────────────────────────────────── */
+    .flood-widget {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+    }
+
+    .flood-label { font-family: var(--font-head); font-weight: 700; font-size: .88rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+    .flood-bar-track {
+      background: var(--surface-2);
+      border-radius: 20px;
+      height: 14px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .flood-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--safe), var(--warning));
+      transition: width 1s ease;
+    }
+
+    .flood-levels { display: flex; justify-content: space-between; font-size: .65rem; color: var(--text-3); }
+
+    /* ─── Page Headers ────────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 20px 16px 12px;
+    }
+    .page-header h1 {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.4rem;
+      line-height: 1.2;
+      color: var(--text-1);
+    }
+    .page-header p {
+      font-size: .82rem;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+
+    /* ─── Search Bar ─────────────────────────────────────────────────────────── */
+    .search-bar {
+      margin: 0 16px 16px;
+      position: relative;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      background: var(--surface);
+      font-family: var(--font-body);
+      font-size: .85rem;
+      color: var(--text-1);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-bar input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(230,57,70,.1); }
+    .search-bar i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-3); font-size: .95rem;
+    }
+
+    /* ─── Modal ──────────────────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      width: 100%; max-width: 430px;
+      padding: 12px 20px 32px;
+      transform: translateY(100%);
+      transition: transform .3s cubic-bezier(.34,1.2,.64,1);
+    }
+
+    .modal-overlay.open .modal-sheet { transform: translateY(0); }
+
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: var(--border);
+      border-radius: 20px;
+      margin: 0 auto 20px;
+    }
+
+    .modal-title { font-family: var(--font-head); font-weight: 800; font-size: 1.1rem; margin-bottom: 6px; }
+    .modal-desc  { font-size: .82rem; color: var(--text-2); margin-bottom: 20px; line-height: 1.5; }
+
+    /* ─── Toast ──────────────────────────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #0D1117;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: .82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 300;
+      opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.2,.64,1);
+      pointer-events: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── Safe Marker Row ────────────────────────────────────────────────────── */
+    .safe-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .safe-status-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .safe-info { flex: 1; }
+    .safe-name { font-weight: 600; font-size: .88rem; }
+    .safe-loc  { font-size: .75rem; color: var(--text-2); }
+
+    /* ─── Animations ─────────────────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen.active > * { animation: fadeUp .35s ease both; }
+    .screen.active > *:nth-child(2) { animation-delay: .04s; }
+    .screen.active > *:nth-child(3) { animation-delay: .08s; }
+    .screen.active > *:nth-child(4) { animation-delay: .12s; }
+    .screen.active > *:nth-child(5) { animation-delay: .16s; }
+    .screen.active > *:nth-child(6) { animation-delay: .20s; }
+
+    /* ─── Filter Tabs ────────────────────────────────────────────────────────── */
+    .filter-tabs {
+      display: flex; gap: 8px;
+      padding: 0 16px;
+      overflow-x: auto; scrollbar-width: none;
+      margin-bottom: 14px;
+    }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+
+    .f-tab {
+      flex-shrink: 0;
+      padding: 7px 16px;
+      border-radius: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      color: var(--text-2);
+    }
+    .f-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ─── Progress Indicator ─────────────────────────────────────────────────── */
+    .step-row { display: flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+    .step-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all .3s;
+    }
+    .step-dot.done { background: var(--primary); width: 24px; border-radius: 4px; }
+
+    /* ─── Alert Severity Banner ──────────────────────────────────────────────── */
+    .severity-banner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    .sev-critical { background: #FFE5E7; color: var(--primary); border-left: 4px solid var(--primary); }
+    .sev-moderate { background: #FFF3CC; color: #B45309;        border-left: 4px solid var(--warning); }
+
+    /* ─── Utility ─────────────────────────────────────────────────────────────── */
+    .text-head  { font-family: var(--font-head); }
+    .mt-auto    { margin-top: auto; }
+    .divider    { height: 1px; background: var(--border); margin: 6px 0; }
+
+    .safe-area-inset { padding-bottom: env(safe-area-inset-bottom, 16px); }
+
+    /* Image upload area */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .upload-zone:hover { border-color: var(--primary); background: #FFF5F5; }
+    .upload-zone i { font-size: 1.8rem; color: var(--text-3); margin-bottom: 8px; }
+    .upload-zone p { font-size: .78rem; color: var(--text-2); margin: 0; }
+
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ═══ TOP NAV ═══════════════════════════════════════════════════════════ -->
+  <nav class="top-nav">
+    <a class="nav-logo" href="#">
+      <div class="logo-badge"><i class="bi bi-shield-fill-check"></i></div>
+      BarangayConnect
+      <span class="alert-live-dot"></span>
+    </a>
+    <button class="icon-btn" onclick="showToast('🔍 Search coming soon')">
+      <i class="bi bi-search"></i>
+    </button>
+    <button class="icon-btn" onclick="openModal('notifModal')">
+      <i class="bi bi-bell"></i>
+      <span class="notif-badge"></span>
+    </button>
+  </nav>
+
+  <!-- ═══ SCROLL AREA ═══════════════════════════════════════════════════════ -->
+  <div class="scroll-area">
+
+    <!-- ════════════════════════════ HOME ════════════════════════════════════ -->
+    <section class="screen active" id="screen-home">
+
+      <!-- Alert Hero -->
+      <div class="alert-hero">
+        <div class="alert-tag"><i class="bi bi-exclamation-triangle-fill"></i> ACTIVE ALERT</div>
+        <h2>Typhoon Warning<br>Signal #2</h2>
+        <p>Cagayan Valley region is under Typhoon Signal #2. Expect heavy rains and strong winds. Stay indoors and monitor updates.</p>
+        <div class="alert-actions">
+          <button class="btn-white" onclick="switchTab('alerts')">
+            <i class="bi bi-megaphone-fill"></i> View Alerts
+          </button>
+          <button class="btn-ghost-white" onclick="openModal('sosModal')">
+            <i class="bi bi-telephone-fill"></i> Call Help
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Quick View -->
+      <p class="section-label px-section">Situasyon ngayon</p>
+      <div class="status-row">
+        <div class="status-chip active-chip" onclick="switchTab('alerts')">
+          <div class="chip-icon chip-red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <span class="chip-label">2 Alerts</span>
+        </div>
+        <div class="status-chip" onclick="switchTab('report')">
+          <div class="chip-icon chip-amber"><i class="bi bi-flag-fill"></i></div>
+          <span class="chip-label">Report</span>
+        </div>
+        <div class="status-chip" onclick="openModal('evac')">
+          <div class="chip-icon chip-green"><i class="bi bi-house-heart-fill"></i></div>
+          <span class="chip-label">Evac Sites</span>
+        </div>
+        <div class="status-chip" onclick="switchTab('services')">
+          <div class="chip-icon chip-blue"><i class="bi bi-telephone-fill"></i></div>
+          <span class="chip-label">Hotlines</span>
+        </div>
+        <div class="status-chip" onclick="switchTab('alerts')">
+          <div class="chip-icon chip-purple"><i class="bi bi-broadcast"></i></div>
+          <span class="chip-label">Broadcast</span>
+        </div>
+      </div>
+
+      <!-- Weather -->
+      <p class="section-label px-section">Panahon</p>
+      <div class="px-section">
+        <div class="weather-card">
+          <div class="weather-loc"><i class="bi bi-geo-alt-fill"></i> Tuguegarao City, Cagayan</div>
+          <div class="weather-temp">29°C</div>
+          <div class="weather-desc">Partly Cloudy · Humidity 82% · Wind 35 km/h N</div>
+        </div>
+
+        <!-- Flood Level -->
+        <div class="flood-widget">
+          <div class="flood-label">
+            <span class="chip-icon chip-blue" style="display:inline-flex;width:28px;height:28px;border-radius:8px;font-size:.85rem;"><i class="bi bi-water"></i></span>
+            Flood Level Monitor — Cagayan River
+          </div>
+          <div class="flood-bar-track">
+            <div class="flood-bar-fill" id="floodBar" style="width:62%; background: linear-gradient(90deg, #2D9E6B, #F4A100);"></div>
+          </div>
+          <div class="flood-levels">
+            <span>Normal</span><span>Alert 1</span><span>Alert 2</span><span>Critical</span>
+          </div>
+          <div style="margin-top:8px; font-size:.78rem; color: #B45309; font-weight:600;">
+            <i class="bi bi-exclamation-circle-fill"></i> Level 2 Alert — Rising trend detected
+          </div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <p class="section-label px-section">Mapa ng Barangay</p>
+      <div class="px-section">
+        <div class="map-card">
+          <div class="map-placeholder">
+            <div class="map-grid"></div>
+            <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.18" viewBox="0 0 400 180">
+              <path d="M0 90 Q80 60 160 90 Q240 120 320 80 Q360 65 400 75" stroke="#1565C0" stroke-width="6" fill="none"/>
+              <path d="M50 10 L50 170" stroke="#1565C0" stroke-width="3" fill="none"/>
+              <path d="M150 0 L150 180" stroke="#1565C0" stroke-width="3" fill="none"/>
+              <path d="M250 0 L250 180" stroke="#1565C0" stroke-width="3" fill="none"/>
+              <path d="M350 0 L350 180" stroke="#1565C0" stroke-width="3" fill="none"/>
+              <path d="M0 50 L400 50" stroke="#1565C0" stroke-width="3" fill="none"/>
+              <path d="M0 130 L400 130" stroke="#1565C0" stroke-width="3" fill="none"/>
+            </svg>
+            <!-- Pins -->
+            <div style="position:absolute;top:38%;left:46%;">
+              <div class="map-pin-wrap"><div class="map-pin"></div></div>
+            </div>
+            <div style="position:absolute;top:20%;left:25%;font-size:1.2rem;">🏫</div>
+            <div style="position:absolute;top:60%;left:65%;font-size:1.2rem;">⛑️</div>
+            <div style="position:absolute;top:30%;left:70%;font-size:1.2rem;">🚨</div>
+          </div>
+          <div class="map-info">
+            <div class="map-info-text">
+              <h4>Your Barangay</h4>
+              <p>2 evacuation centers · 1 alert zone nearby</p>
+            </div>
+            <button class="btn-white" style="padding:7px 14px;font-size:.75rem;color:var(--info);background:#DBEAFE;" onclick="openModal('evac')">
+              View Map
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <p class="section-label px-section">Kamakailang Aktibidad</p>
+      <div class="px-section">
+        <div style="background:var(--surface);border-radius:var(--radius-md);padding:14px 16px;border:1px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:16px;">
+          <div class="feed-item">
+            <div class="feed-dot-wrap">
+              <div class="feed-dot" style="background:var(--primary)"></div>
+              <div class="feed-line"></div>
+            </div>
+            <div class="feed-content">
+              <div class="feed-title">Typhoon Signal #2 raised</div>
+              <div class="feed-desc">PAGASA raised Signal #2 for Cagayan Valley. Residents in low-lying areas advised to evacuate.</div>
+              <div class="feed-time"><i class="bi bi-clock"></i> 2 hours ago</div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-dot-wrap">
+              <div class="feed-dot" style="background:var(--warning)"></div>
+              <div class="feed-line"></div>
+            </div>
+            <div class="feed-content">
+              <div class="feed-title">Cagayan River water level rising</div>
+              <div class="feed-desc">DPWH reports Cagayan River at Level 2 Alert. MDRRMO monitoring situation.</div>
+              <div class="feed-time"><i class="bi bi-clock"></i> 4 hours ago</div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-dot-wrap">
+              <div class="feed-dot" style="background:var(--safe)"></div>
+            </div>
+            <div class="feed-content">
+              <div class="feed-title">Evacuation center now open</div>
+              <div class="feed-desc">Tuguegarao City Sports Complex now accepting evacuees. Meals & assistance available.</div>
+              <div class="feed-time"><i class="bi bi-clock"></i> 5 hours ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════ ALERTS ══════════════════════════════════ -->
+    <section class="screen" id="screen-alerts">
+      <div class="page-header">
+        <h1>Mga Alerto <span style="font-size:.7em;background:#FFE5E7;color:var(--primary);padding:3px 10px;border-radius:20px;vertical-align:middle;font-size:.65rem;">2 ACTIVE</span></h1>
+        <p>Real-time disaster alerts at announcements</p>
+      </div>
+
+      <div class="filter-tabs">
+        <span class="f-tab active" onclick="filterTab(this)">Lahat</span>
+        <span class="f-tab" onclick="filterTab(this)">Bagyo</span>
+        <span class="f-tab" onclick="filterTab(this)">Baha</span>
+        <span class="f-tab" onclick="filterTab(this)">Lindol</span>
+        <span class="f-tab" onclick="filterTab(this)">Sunog</span>
+        <span class="f-tab" onclick="filterTab(this)">NDRRMC</span>
+      </div>
+
+      <div class="px-section">
+
+        <!-- Critical Alert -->
+        <div class="ann-card" onclick="openModal('alertDetail')">
+          <div class="ann-stripe" style="background:var(--primary)"></div>
+          <div class="ann-body">
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <span class="pill-badge pill-danger"><i class="bi bi-exclamation-triangle-fill"></i> CRITICAL</span>
+              <span class="pill-badge pill-info"><i class="bi bi-broadcast"></i> PAGASA</span>
+            </div>
+            <div class="ann-head">
+              <div class="ann-title">Typhoon Carina — Signal #2 Raised</div>
+              <div class="ann-time">2h ago</div>
+            </div>
+            <div class="ann-text">Signal #2 raised for Cagayan Valley. Expect 60–100 km/h winds & heavy rains. All RDRRMC units activated. Residents in coastal & low-lying areas must evacuate immediately.</div>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn-white" style="background:#FFE5E7;color:var(--primary);font-size:.72rem;padding:6px 12px;" onclick="event.stopPropagation();openModal('evac')"><i class="bi bi-house-heart-fill"></i> Evac Sites</button>
+              <button class="btn-white" style="background:#DBEAFE;color:var(--info);font-size:.72rem;padding:6px 12px;" onclick="event.stopPropagation();showToast('📤 Shared to your contacts')"><i class="bi bi-share-fill"></i> Share</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Moderate Alert -->
+        <div class="ann-card">
+          <div class="ann-stripe" style="background:var(--warning)"></div>
+          <div class="ann-body">
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <span class="pill-badge pill-warn"><i class="bi bi-water"></i> MODERATE</span>
+              <span class="pill-badge" style="background:#E8F5E9;color:#2E7D32;"><i class="bi bi-building"></i> DPWH</span>
+            </div>
+            <div class="ann-head">
+              <div class="ann-title">Cagayan River — Level 2 Flood Alert</div>
+              <div class="ann-time">4h ago</div>
+            </div>
+            <div class="ann-text">Cagayan River water level rising due to continuous rainfall. Communities along riverbanks advised to prepare for possible evacuation. DPWH deploying flood barriers.</div>
+          </div>
+        </div>
+
+        <!-- Info Alert -->
+        <div class="ann-card">
+          <div class="ann-stripe" style="background:var(--safe)"></div>
+          <div class="ann-body">
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <span class="pill-badge pill-safe"><i class="bi bi-check-circle-fill"></i> INFO</span>
+            </div>
+            <div class="ann-head">
+              <div class="ann-title">Evacuation Centers Now Open</div>
+              <div class="ann-time">5h ago</div>
+            </div>
+            <div class="ann-text">Tuguegarao City Sports Complex & Cagayan State University gym are now open as evacuation centers. Capacity: 2,500 families. Food assistance provided by DSWD.</div>
+          </div>
+        </div>
+
+        <!-- Safe Zone Card -->
+        <p class="section-label" style="margin-top:20px;">I'm Safe Check-in</p>
+
+        <div style="background:var(--surface);border-radius:var(--radius-md);padding:16px;border:1px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:10px;">
+          <p style="font-size:.82rem;color:var(--text-2);margin-bottom:12px;">Let your family know you're safe. Tap the button to mark yourself and household safe.</p>
+          <div class="safe-row">
+            <div class="safe-status-dot" style="background:var(--safe)"></div>
+            <div class="safe-info">
+              <div class="safe-name">Juan dela Cruz</div>
+              <div class="safe-loc"><i class="bi bi-geo-alt"></i> Brgy. Centro, Tuguegarao</div>
+            </div>
+            <span class="pill-badge pill-safe">Safe ✓</span>
+          </div>
+          <div class="safe-row" style="border:2px dashed var(--border);background:var(--surface-2);" onclick="openModal('safeModal')">
+            <div class="safe-status-dot" style="background:var(--border)"></div>
+            <div class="safe-info">
+              <div class="safe-name" style="color:var(--text-2)">Maria dela Cruz</div>
+              <div class="safe-loc">Not yet checked in</div>
+            </div>
+            <button style="background:var(--primary);color:#fff;border:none;border-radius:50px;padding:6px 14px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font-head);">Mark Safe</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ REPORT ══════════════════════════════════ -->
+    <section class="screen" id="screen-report">
+      <div class="page-header">
+        <h1>I-Report ang Insidente</h1>
+        <p>Iulat ang emergency o panganib sa inyong lugar</p>
+      </div>
+
+      <div class="px-section">
+
+        <div class="step-row">
+          <div class="step-dot done" id="s1"></div>
+          <div class="step-dot" id="s2"></div>
+          <div class="step-dot" id="s3"></div>
+        </div>
+
+        <p class="section-label" style="margin-top:0;">Uri ng Insidente</p>
+        <div class="report-type-grid" id="reportTypeGrid">
+          <div class="report-type-card" onclick="pickType(this)">
+            <div class="report-ico">🌊</div>
+            <div class="report-lbl">Baha</div>
+            <div class="report-hint">Flood / Rising water</div>
+          </div>
+          <div class="report-type-card" onclick="pickType(this)">
+            <div class="report-ico">🔥</div>
+            <div class="report-lbl">Sunog</div>
+            <div class="report-hint">Fire incident</div>
+          </div>
+          <div class="report-type-card" onclick="pickType(this)">
+            <div class="report-ico">⚠️</div>
+            <div class="report-lbl">Aksidente</div>
+            <div class="report-hint">Road / accident</div>
+          </div>
+          <div class="report-type-card" onclick="pickType(this)">
+            <div class="report-ico">🏥</div>
+            <div class="report-lbl">Medikal</div>
+            <div class="report-hint">Medical emergency</div>
+          </div>
+          <div class="report-type-card" onclick="pickType(this)">
+            <div class="report-ico">🌀</div>
+            <div class="report-lbl">Bagyo</div>
+            <div class="report-hint">Typhoon damage</div>
+          </div>
+          <div class="report-type-card" onclick="pickType(this)">
+            <div class="report-ico">🆘</div>
+            <div class="report-lbl">Iba pa</div>
+            <div class="report-hint">Other emergency</div>
+          </div>
+        </div>
+
+        <p class="section-label">Antas ng Kagipitan</p>
+        <div class="severity-row">
+          <button class="sev-btn low"  onclick="pickSev(this,'low')" >Low</button>
+          <button class="sev-btn med"  onclick="pickSev(this,'med')" >Medium</button>
+          <button class="sev-btn high" onclick="pickSev(this,'high')">High</button>
+          <button class="sev-btn crit" onclick="pickSev(this,'crit')">Critical</button>
+        </div>
+
+        <p class="section-label">Detalye ng Insidente</p>
+
+        <div class="form-group">
+          <label class="form-label-custom">Lokasyon</label>
+          <input type="text" class="form-input" placeholder="Barangay, Lungsod" value="Brgy. Centro, Tuguegarao City" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-custom">Paglalarawan</label>
+          <textarea class="form-input" placeholder="Ilarawan ang insidente nang malinaw..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-custom">Bilang ng Naapektuhan</label>
+          <input type="number" class="form-input" placeholder="Estimated families / persons" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-custom">Larawan (opsyonal)</label>
+          <div class="upload-zone" onclick="showToast('📷 Camera access coming soon')">
+            <i class="bi bi-camera"></i>
+            <p>Mag-upload ng larawan ng insidente</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label-custom">Iyong Pangalan (opsyonal)</label>
+          <input type="text" class="form-input" placeholder="Para sa follow-up ng BDRRMO" />
+        </div>
+
+        <button class="submit-btn" onclick="submitReport()">
+          <i class="bi bi-send-fill"></i> Isumite ang Ulat
+        </button>
+
+        <div style="text-align:center;margin-top:14px;margin-bottom:24px;">
+          <p style="font-size:.72rem;color:var(--text-3);">
+            <i class="bi bi-shield-check"></i> Confidential · ISO 9241 compliant · NDRRMC connected
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ SERVICES ════════════════════════════════ -->
+    <section class="screen" id="screen-services">
+      <div class="page-header">
+        <h1>Mga Serbisyo</h1>
+        <p>Emergency contacts at barangay services</p>
+      </div>
+
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Hanapin ang serbisyo..." oninput="showToast('🔍 Search activated')" />
+      </div>
+
+      <div class="px-section">
+
+        <!-- Emergency Hotlines -->
+        <p class="section-label" style="margin-top:0;">Emergency Hotlines</p>
+
+        <div class="hotline-grid">
+          <a class="hotline-card" href="tel:911">
+            <div class="hotline-ico" style="background:#FFE5E7;color:var(--primary);">🚨</div>
+            <div class="hotline-name">Emergency</div>
+            <div class="hotline-num">911</div>
+          </a>
+          <a class="hotline-card" href="tel:117">
+            <div class="hotline-ico" style="background:#DBEAFE;color:var(--info);">👮</div>
+            <div class="hotline-name">PNP Hotline</div>
+            <div class="hotline-num">117</div>
+          </a>
+          <a class="hotline-card" href="tel:160">
+            <div class="hotline-ico" style="background:#FFE0B2;color:#E65100;">🚒</div>
+            <div class="hotline-name">BFP / Fire</div>
+            <div class="hotline-num">160</div>
+          </a>
+          <a class="hotline-card" href="tel:143">
+            <div class="hotline-ico" style="background:#D4F5E5;color:var(--safe);">🏥</div>
+            <div class="hotline-name">Red Cross</div>
+            <div class="hotline-num">143</div>
+          </a>
+          <a class="hotline-card" href="tel:8888">
+            <div class="hotline-ico" style="background:#EDE9FE;color:#7C3AED;">🆘</div>
+            <div class="hotline-name">NDRRMC</div>
+            <div class="hotline-num">8888</div>
+          </a>
+          <a class="hotline-card" href="tel:1555">
+            <div class="hotline-ico" style="background:#FFF3CC;color:#B45309;">⚡</div>
+            <div class="hotline-name">PAGASA</div>
+            <div class="hotline-num">1555</div>
+          </a>
+        </div>
+
+        <!-- Barangay Services -->
+        <p class="section-label">Mga Serbisyo ng Barangay</p>
+
+        <a class="service-list-item" onclick="openModal('servModal')">
+          <div class="svc-ico" style="background:#FFE5E7;color:var(--primary);">📋</div>
+          <div class="svc-info">
+            <div class="svc-name">Barangay Clearance</div>
+            <div class="svc-desc">Request clearance online. Ready in 1–2 days.</div>
+          </div>
+          <i class="bi bi-chevron-right svc-arrow"></i>
+        </a>
+
+        <a class="service-list-item" onclick="openModal('servModal')">
+          <div class="svc-ico" style="background:#DBEAFE;color:var(--info);">💊</div>
+          <div class="svc-info">
+            <div class="svc-name">Health Center Appointment</div>
+            <div class="svc-desc">Book a free health consultation.</div>
+          </div>
+          <i class="bi bi-chevron-right svc-arrow"></i>
+        </a>
+
+        <a class="service-list-item" onclick="openModal('servModal')">
+          <div class="svc-ico" style="background:#D4F5E5;color:var(--safe);">🌱</div>
+          <div class="svc-info">
+            <div class="svc-name">Livelihood Program</div>
+            <div class="svc-desc">DOLE & barangay livelihood assistance.</div>
+          </div>
+          <i class="bi bi-chevron-right svc-arrow"></i>
+        </a>
+
+        <a class="service-list-item" onclick="openModal('servModal')">
+          <div class="svc-ico" style="background:#FFF3CC;color:#B45309;">🏗️</div>
+          <div class="svc-info">
+            <div class="svc-name">Infrastructure Reports</div>
+            <div class="svc-desc">Report potholes, broken lights & more.</div>
+          </div>
+          <i class="bi bi-chevron-right svc-arrow"></i>
+        </a>
+
+        <a class="service-list-item" onclick="openModal('servModal')">
+          <div class="svc-ico" style="background:#EDE9FE;color:#7C3AED;">🎓</div>
+          <div class="svc-info">
+            <div class="svc-name">Scholarship Assistance</div>
+            <div class="svc-desc">Educational aid for qualified residents.</div>
+          </div>
+          <i class="bi bi-chevron-right svc-arrow"></i>
+        </a>
+
+        <!-- BDRRMO Quick Actions -->
+        <p class="section-label">BDRRMO Quick Actions</p>
+
+        <div style="background:linear-gradient(135deg,#0D1117,#1a2744);border-radius:var(--radius-md);padding:20px;margin-bottom:24px;color:#fff;">
+          <div style="font-family:var(--font-head);font-weight:800;font-size:1rem;margin-bottom:6px;">MDRRMO Tuguegarao</div>
+          <div style="font-size:.8rem;opacity:.75;margin-bottom:14px;">24/7 Emergency Response Center</div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-white" style="font-size:.78rem;padding:8px 14px;" onclick="showToast('📞 Calling MDRRMO...')">
+              <i class="bi bi-telephone-fill"></i> Call Now
+            </button>
+            <button class="btn-ghost-white" style="font-size:.78rem;padding:8px 14px;" onclick="switchTab('report')">
+              <i class="bi bi-send-fill"></i> File Report
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════ PROFILE ═════════════════════════════════ -->
+    <section class="screen" id="screen-profile">
+      <div class="profile-header">
+        <div class="avatar-ring">
+          <div class="avatar-inner">👤</div>
+        </div>
+        <div class="profile-name">Juan dela Cruz</div>
+        <div class="profile-brgy"><i class="bi bi-geo-alt-fill"></i> Brgy. Centro, Tuguegarao City, Cagayan</div>
+        <div style="margin-top:10px;">
+          <span class="pill-badge" style="background:rgba(45,158,107,.25);color:#7EFFC5;">✓ Verified Resident</span>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-num">7</div>
+          <div class="stat-lbl">Reports Filed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Alerts Read</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4</div>
+          <div class="stat-lbl">Drills Done</div>
+        </div>
+      </div>
+
+      <div class="px-section">
+        <p class="section-label">My Account</p>
+
+        <div class="menu-group">
+          <div class="menu-item" onclick="showToast('👤 Profile editing coming soon')">
+            <div class="menu-ico" style="background:#FFE5E7;color:var(--primary);"><i class="bi bi-person-fill"></i></div>
+            <div class="menu-text">Edit Profile</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('📍 Location updated')">
+            <div class="menu-ico" style="background:#DBEAFE;color:var(--info);"><i class="bi bi-geo-alt-fill"></i></div>
+            <div class="menu-text">My Barangay Address</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('👨‍👩‍👧 Family list coming soon')">
+            <div class="menu-ico" style="background:#D4F5E5;color:var(--safe);"><i class="bi bi-people-fill"></i></div>
+            <div class="menu-text">My Household Members</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+
+        <p class="section-label">Alert Settings</p>
+
+        <div class="menu-group">
+          <div class="menu-item" onclick="toggleNotif(this)">
+            <div class="menu-ico" style="background:#FFF3CC;color:#B45309;"><i class="bi bi-bell-fill"></i></div>
+            <div class="menu-text">Push Notifications</div>
+            <div class="form-check form-switch mb-0" style="padding:0;">
+              <input class="form-check-input" type="checkbox" checked style="cursor:pointer;width:44px;height:22px;" />
+            </div>
+          </div>
+          <div class="menu-item">
+            <div class="menu-ico" style="background:#EDE9FE;color:#7C3AED;"><i class="bi bi-volume-up-fill"></i></div>
+            <div class="menu-text">Emergency Alarm Sound</div>
+            <div class="form-check form-switch mb-0" style="padding:0;">
+              <input class="form-check-input" type="checkbox" checked style="cursor:pointer;width:44px;height:22px;" />
+            </div>
+          </div>
+          <div class="menu-item" onclick="showToast('📱 SMS alerts enabled')">
+            <div class="menu-ico" style="background:#D4F5E5;color:var(--safe);"><i class="bi bi-chat-dots-fill"></i></div>
+            <div class="menu-text">SMS Alert Backup</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+
+        <p class="section-label">Safety & Preparedness</p>
+
+        <div class="menu-group">
+          <div class="menu-item" onclick="openModal('evac')">
+            <div class="menu-ico" style="background:#FFE5E7;color:var(--primary);"><i class="bi bi-house-heart-fill"></i></div>
+            <div class="menu-text">Nearest Evacuation Center</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('📋 Preparedness checklist coming soon')">
+            <div class="menu-ico" style="background:#DBEAFE;color:var(--info);"><i class="bi bi-list-check"></i></div>
+            <div class="menu-text">Go-Bag Checklist</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('🗺️ Hazard map loading...')">
+            <div class="menu-ico" style="background:#FFF3CC;color:#B45309;"><i class="bi bi-map-fill"></i></div>
+            <div class="menu-text">Local Hazard Map</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+
+        <p class="section-label">App Info</p>
+
+        <div class="menu-group" style="margin-bottom:32px;">
+          <div class="menu-item">
+            <div class="menu-ico" style="background:var(--surface-2);color:var(--text-2);"><i class="bi bi-info-circle-fill"></i></div>
+            <div class="menu-text" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>BarangayConnect</span>
+              <span style="font-size:.72rem;color:var(--text-3);">v1.0.0</span>
+            </div>
+          </div>
+          <div class="menu-item" onclick="showToast('🔒 ISO 9241 Compliant · NDRRMC Certified')">
+            <div class="menu-ico" style="background:var(--surface-2);color:var(--text-2);"><i class="bi bi-shield-check-fill"></i></div>
+            <div class="menu-text">Privacy & Compliance</div>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div><!-- end scroll-area -->
+
+  <!-- ═══ BOTTOM NAV ═══════════════════════════════════════════════════════ -->
+  <nav class="bottom-nav safe-area-inset">
+    <button class="nav-tab active" onclick="switchTab('home')" id="tab-home">
+      <i class="bi bi-house-fill tab-icon"></i>
+      <span>Home</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('alerts')" id="tab-alerts">
+      <i class="bi bi-megaphone-fill tab-icon"></i>
+      <span>Alerts</span>
+    </button>
+    <button class="nav-sos-tab" onclick="openModal('sosModal')">
+      <div class="nav-sos-ico"><i class="bi bi-telephone-fill"></i></div>
+      <span>SOS</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('services')" id="tab-services">
+      <i class="bi bi-grid-fill tab-icon"></i>
+      <span>Services</span>
+    </button>
+    <button class="nav-tab" onclick="switchTab('profile')" id="tab-profile">
+      <i class="bi bi-person-fill tab-icon"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+</div><!-- end #app -->
+
+<!-- ═══ MODALS ════════════════════════════════════════════════════════════ -->
+
+<!-- SOS Modal -->
+<div class="modal-overlay" id="sosModal" onclick="closeModalOutside(event,'sosModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="sos-wrap" style="margin:0 0 16px;border:none;box-shadow:none;padding:8px 0;">
+      <div class="sos-title">🆘 Emergency SOS</div>
+      <p class="sos-desc">Pindutin ang SOS button para agad na makipag-ugnayan sa BDRRMO, PNP, BFP, o Red Cross.</p>
+      <button class="sos-btn" onclick="triggerSOS()" style="margin:0 auto;">
+        SOS
+        <span class="sos-sub">Hold 3s</span>
+      </button>
+    </div>
+    <p class="section-label" style="margin-top:20px;">Quick Call</p>
+    <div class="hotline-grid">
+      <a class="hotline-card" href="tel:911" onclick="closeModal('sosModal')">
+        <div class="hotline-ico" style="background:#FFE5E7;color:var(--primary);">🚨</div>
+        <div class="hotline-name">Emergency</div>
+        <div class="hotline-num">911</div>
+      </a>
+      <a class="hotline-card" href="tel:117" onclick="closeModal('sosModal')">
+        <div class="hotline-ico" style="background:#DBEAFE;color:var(--info);">👮</div>
+        <div class="hotline-name">PNP</div>
+        <div class="hotline-num">117</div>
+      </a>
+      <a class="hotline-card" href="tel:160" onclick="closeModal('sosModal')">
+        <div class="hotline-ico" style="background:#FFE0B2;color:#E65100;">🚒</div>
+        <div class="hotline-name">Fire Dept</div>
+        <div class="hotline-num">160</div>
+      </a>
+      <a class="hotline-card" href="tel:143" onclick="closeModal('sosModal')">
+        <div class="hotline-ico" style="background:#D4F5E5;color:var(--safe);">🏥</div>
+        <div class="hotline-name">Red Cross</div>
+        <div class="hotline-num">143</div>
+      </a>
+    </div>
+    <button class="submit-btn" style="margin-top:16px;" onclick="closeModal('sosModal')">
+      <i class="bi bi-x-circle-fill"></i> Close
+    </button>
+  </div>
+</div>
+
+<!-- Notification Modal -->
+<div class="modal-overlay" id="notifModal" onclick="closeModalOutside(event,'notifModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Mga Abiso <span class="pill-badge pill-danger" style="font-size:.65rem;">2 Bago</span></div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div class="feed-item">
+        <div class="feed-dot-wrap">
+          <div class="feed-dot" style="background:var(--primary)"></div>
+        </div>
+        <div class="feed-content">
+          <div class="feed-title">🌀 Signal #2 raised — Typhoon Carina</div>
+          <div class="feed-desc">PAGASA elevated the tropical cyclone warning signal for Cagayan Valley.</div>
+          <div class="feed-time">2 hours ago</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-dot-wrap">
+          <div class="feed-dot" style="background:var(--warning)"></div>
+        </div>
+        <div class="feed-content">
+          <div class="feed-title">💧 Flood Level 2 — Cagayan River</div>
+          <div class="feed-desc">River level rising. DPWH activating flood response protocol.</div>
+          <div class="feed-time">4 hours ago</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-dot-wrap">
+          <div class="feed-dot" style="background:var(--safe)"></div>
+        </div>
+        <div class="feed-content">
+          <div class="feed-title">✅ Your report #2024-047 was received</div>
+          <div class="feed-desc">BDRRMO has acknowledged your flood report in Brgy. Centro.</div>
+          <div class="feed-time">Yesterday</div>
+        </div>
+      </div>
+    </div>
+    <button class="submit-btn" style="margin-top:16px;background:var(--surface-3);color:var(--text-1);box-shadow:none;" onclick="closeModal('notifModal')">
+      Isara
+    </button>
+  </div>
+</div>
+
+<!-- Alert Detail Modal -->
+<div class="modal-overlay" id="alertDetail" onclick="closeModalOutside(event,'alertDetail')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <span class="pill-badge pill-danger" style="margin-bottom:12px;"><i class="bi bi-exclamation-triangle-fill"></i> CRITICAL ALERT</span>
+    <div class="modal-title">Typhoon Carina — Signal #2</div>
+    <div class="modal-desc">
+      PAGASA has raised Tropical Cyclone Wind Signal (TCWS) #2 over Cagayan Valley. Residents should expect strong winds of 60–100 km/h and heavy to very heavy rainfall.
+      <br><br>
+      <strong>Recommended Actions:</strong><br>
+      • Residents in coastal & low-lying areas must evacuate<br>
+      • Secure loose objects outside homes<br>
+      • Stock up on food, water, and medicines<br>
+      • Monitor PAGASA updates every 3 hours<br>
+      • Keep phones charged & have a flashlight ready
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="submit-btn" style="flex:1;" onclick="openModal('evac');closeModal('alertDetail')">
+        <i class="bi bi-house-heart-fill"></i> Evac Sites
+      </button>
+      <button class="submit-btn" style="flex:0 0 auto;background:var(--surface-3);color:var(--text-1);box-shadow:none;padding:15px 18px;" onclick="closeModal('alertDetail')">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Evacuation Modal -->
+<div class="modal-overlay" id="evac" onclick="closeModalOutside(event,'evac')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Mga Evacuation Center</div>
+    <div class="modal-desc">Pinakamalapit na ligtas na lugar mula sa inyong barangay</div>
+
+    <div class="card-item" style="margin-bottom:10px;" onclick="showToast('📍 Navigating to Sports Complex...')">
+      <div class="card-inner">
+        <div class="card-icon-wrap" style="background:#D4F5E5;color:var(--safe);">🏟️</div>
+        <div class="card-content">
+          <div class="card-title">Tuguegarao City Sports Complex</div>
+          <div class="card-sub">Capacity: 1,500 families · 0.8 km away</div>
+          <div class="card-meta"><span class="pill-badge pill-safe" style="font-size:.65rem;">Open · Accepting evacuees</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-item" style="margin-bottom:10px;" onclick="showToast('📍 Navigating to CSU...')">
+      <div class="card-inner">
+        <div class="card-icon-wrap" style="background:#DBEAFE;color:var(--info);">🏫</div>
+        <div class="card-content">
+          <div class="card-title">Cagayan State University Gym</div>
+          <div class="card-sub">Capacity: 1,000 families · 1.5 km away</div>
+          <div class="card-meta"><span class="pill-badge pill-safe" style="font-size:.65rem;">Open · DSWD assistance</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-item" style="margin-bottom:16px;" onclick="showToast('📍 Navigating to Barangay Hall...')">
+      <div class="card-inner">
+        <div class="card-icon-wrap" style="background:#FFF3CC;color:#B45309;">🏛️</div>
+        <div class="card-content">
+          <div class="card-title">Brgy. Centro Hall (Assembly)</div>
+          <div class="card-sub">Temporary holding · 0.3 km away</div>
+          <div class="card-meta"><span class="pill-badge pill-warn" style="font-size:.65rem;">Limited capacity</span></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="closeModal('evac')">
+      <i class="bi bi-x-circle-fill"></i> Isara
+    </button>
+  </div>
+</div>
+
+<!-- Safe Check-in Modal -->
+<div class="modal-overlay" id="safeModal" onclick="closeModalOutside(event,'safeModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Mark as Safe ✅</div>
+    <div class="modal-desc">Ipaalam sa inyong pamilya at sa BDRRMO na kayo ay ligtas.</div>
+    <div class="form-group">
+      <label class="form-label-custom">Pangalan</label>
+      <input type="text" class="form-input" value="Maria dela Cruz" />
+    </div>
+    <div class="form-group">
+      <label class="form-label-custom">Kasalukuyang Lokasyon</label>
+      <input type="text" class="form-input" placeholder="Brgy. Centro, Tuguegarao" />
+    </div>
+    <div class="form-group">
+      <label class="form-label-custom">Mensahe (opsyonal)</label>
+      <input type="text" class="form-input" placeholder="Nandito kami sa evacuation center..." />
+    </div>
+    <button class="submit-btn" onclick="markSafe()">
+      <i class="bi bi-check-circle-fill"></i> I-mark bilang Ligtas
+    </button>
+  </div>
+</div>
+
+<!-- Service Coming Soon Modal -->
+<div class="modal-overlay" id="servModal" onclick="closeModalOutside(event,'servModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-size:3rem;margin-bottom:12px;">🚧</div>
+      <div class="modal-title">Coming Soon</div>
+      <div class="modal-desc">Ang serbisyong ito ay kasalukuyang pinag-aaralan para sa susunod na update. Abangan ang balita!</div>
+      <button class="submit-btn" onclick="closeModal('servModal')">Sige, salamat!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ─── Navigation ─────────────────────────────────────────────────────────── */
+function switchTab(name) {
+  // screens
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  if (target) { target.classList.add('active'); target.scrollTop = 0; }
+
+  // tabs
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const tab = document.getElementById('tab-' + name);
+  if (tab) tab.classList.add('active');
+
+  // scroll to top
+  document.querySelector('.scroll-area').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ─── Modals ─────────────────────────────────────────────────────────────── */
+function openModal(id) {
+  // close any open
+  document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+/* ─── Toast ──────────────────────────────────────────────────────────────── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ─── Report ─────────────────────────────────────────────────────────────── */
+function pickType(el) {
+  document.querySelectorAll('.report-type-card').forEach(c => c.classList.remove('picked'));
+  el.classList.add('picked');
+  document.getElementById('s2').classList.add('done');
+}
+
+function pickSev(el, level) {
+  const map = { low:'active-low', med:'active-med', high:'active-high', crit:'active-crit' };
+  document.querySelectorAll('.sev-btn').forEach(b => {
+    b.className = 'sev-btn ' + b.classList[1];
+  });
+  el.classList.add(map[level]);
+  document.getElementById('s3').classList.add('done');
+}
+
+function submitReport() {
+  showToast('✅ Ulat na-submit! Salamat, mag-iimbestigahan ang BDRRMO.');
+  setTimeout(() => {
+    switchTab('home');
+    // Reset
+    document.querySelectorAll('.report-type-card').forEach(c => c.classList.remove('picked'));
+    document.querySelectorAll('.sev-btn').forEach(b => b.className = 'sev-btn ' + b.classList[1]);
+    document.querySelectorAll('.step-dot').forEach((d,i) => { if(i>0) d.classList.remove('done'); });
+  }, 1000);
+}
+
+/* ─── SOS ────────────────────────────────────────────────────────────────── */
+let sosTimer, sosHeld = false;
+const sosBtn = document.querySelector('.sos-btn');
+if (sosBtn) {
+  sosBtn.addEventListener('pointerdown', () => {
+    sosHeld = false;
+    sosBtn.querySelector('.sos-sub').textContent = 'Hold...';
+    sosTimer = setTimeout(() => {
+      sosHeld = true;
+      triggerSOS();
+    }, 3000);
+  });
+  sosBtn.addEventListener('pointerup', () => {
+    if (!sosHeld) {
+      clearTimeout(sosTimer);
+      sosBtn.querySelector('.sos-sub').textContent = 'Hold 3s';
+    }
+  });
+  sosBtn.addEventListener('click', (e) => e.preventDefault());
+}
+
+function triggerSOS() {
+  showToast('🆘 SOS sent! Help is on the way.');
+  closeModal('sosModal');
+  if (sosBtn) sosBtn.querySelector('.sos-sub').textContent = 'Hold 3s';
+}
+
+/* ─── Mark Safe ──────────────────────────────────────────────────────────── */
+function markSafe() {
+  closeModal('safeModal');
+  showToast('✅ Maria marked as safe. Family notified!');
+  // Update UI
+  setTimeout(() => {
+    const dotEl = document.querySelectorAll('.safe-status-dot')[1];
+    if (dotEl) dotEl.style.background = 'var(--safe)';
+    const nameEl = document.querySelectorAll('.safe-name')[1];
+    const locEl  = document.querySelectorAll('.safe-loc')[1];
+    const btn    = document.querySelector('.safe-row:last-child button');
+    if (nameEl) nameEl.style.color = '';
+    if (locEl)  locEl.textContent = '📍 Brgy. Centro, Tuguegarao';
+    if (btn)    { btn.textContent = 'Safe ✓'; btn.style.background='var(--safe)'; }
+  }, 300);
+}
+
+/* ─── Filter Tabs ────────────────────────────────────────────────────────── */
+function filterTab(el) {
+  document.querySelectorAll('.f-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  showToast('🔍 Filtering: ' + el.textContent);
+}
+
+/* ─── Animate Flood Bar on load ──────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const bar = document.getElementById('floodBar');
+    if (bar) bar.style.width = '62%';
+  }, 500);
+});
+
+/* ─── Keyboard shortcut ──────────────────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    document.body.style.overflow = '';
+  }
+});
+</script>
+
+</body>
+</html>
